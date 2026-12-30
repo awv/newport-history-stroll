@@ -16,6 +16,7 @@ from typing import List, Tuple
 
 ROOT = Path(__file__).resolve().parent
 AREAS_DIR = ROOT / "areas"
+ASSETS_DIR = ROOT / "assets"
 DIST_DIR = ROOT / "dist"
 SITE_TITLE = "History Stroll"
 SITE_SUBTITLE = "Newport Cornucopia"
@@ -804,7 +805,7 @@ def render_head(title: str, root_prefix: str) -> str:
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="{html.escape(SITE_TITLE)}">
   <link rel="manifest" href="{root_prefix}manifest.json">
-  <link rel="icon" type="image/svg+xml" href="{root_prefix}icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="{root_prefix}icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="{root_prefix}icon-180.png">
   <link rel="stylesheet" href="{root_prefix}styles.css">
 </head>"""
@@ -899,10 +900,13 @@ def build() -> None:
 
     # Static files
     (DIST_DIR / "styles.css").write_text(STYLES_CSS, encoding="utf-8")
-    (DIST_DIR / "icon.svg").write_text(ICON_SVG, encoding="utf-8")
-    (DIST_DIR / "icon-180.png").write_bytes(make_png_icon(180))
-    (DIST_DIR / "icon-192.png").write_bytes(make_png_icon(192))
-    (DIST_DIR / "icon-512.png").write_bytes(make_png_icon(512))
+    for icon_name in ("icon-180.png", "icon-192.png", "icon-512.png"):
+        src_icon = ASSETS_DIR / icon_name
+        if src_icon.exists():
+            shutil.copy2(src_icon, DIST_DIR / icon_name)
+        else:
+            size = int(icon_name.split("-")[1].split(".")[0])
+            (DIST_DIR / icon_name).write_bytes(make_png_icon(size))
     (DIST_DIR / ".nojekyll").write_text("", encoding="utf-8")
     (DIST_DIR / "CNAME").write_text(f"{CNAME_DOMAIN}\n", encoding="utf-8")
 
@@ -929,7 +933,6 @@ def build() -> None:
         "./index.html",
         "./styles.css",
         "./manifest.json",
-        "./icon.svg",
         "./icon-180.png",
         "./icon-192.png",
         "./icon-512.png",
