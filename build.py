@@ -738,7 +738,7 @@ SW_REGISTER_JS = """(function () {
 """
 
 
-def render_head(title: str, root_prefix: str) -> str:
+def render_head(title: str, root_prefix: str, version: str) -> str:
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -751,14 +751,14 @@ def render_head(title: str, root_prefix: str) -> str:
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="{html.escape(SITE_TITLE)}">
-  <link rel="manifest" href="{root_prefix}manifest.json">
-  <link rel="icon" type="image/png" sizes="192x192" href="{root_prefix}icon-192.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="{root_prefix}icon-180.png">
-  <link rel="stylesheet" href="{root_prefix}styles.css">
+  <link rel="manifest" href="{root_prefix}manifest.json?v={version}">
+  <link rel="icon" type="image/png" sizes="192x192" href="{root_prefix}icon-192.png?v={version}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{root_prefix}icon-180.png?v={version}">
+  <link rel="stylesheet" href="{root_prefix}styles.css?v={version}">
 </head>"""
 
 
-def render_index(areas: List[Area]) -> str:
+def render_index(areas: List[Area], version: str) -> str:
     sections_html: List[str] = []
     for area in areas:
         if not area.stops:
@@ -784,12 +784,12 @@ def render_index(areas: List[Area]) -> str:
         '<p class="empty-state">No stops yet. Add Markdown files inside <code>areas/01-area-name/</code> to populate this list.</p>'
     )
 
-    return f"""{render_head(SITE_TITLE, "./")}
+    return f"""{render_head(SITE_TITLE, "./", version)}
 <body>
   <main class="container">
     <header class="site-header">
       <div class="site-header-row">
-        <img class="site-mark" src="./icon-180.png" alt="" width="42" height="42">
+        <img class="site-mark" src="./icon-180.png?v={version}" alt="" width="42" height="42">
         <div>
           <p class="site-eyebrow">{html.escape(SITE_SUBTITLE)}</p>
           <h1>{html.escape(SITE_TITLE)}</h1>
@@ -806,9 +806,9 @@ def render_index(areas: List[Area]) -> str:
 """
 
 
-def render_stop(stop: Stop) -> str:
+def render_stop(stop: Stop, version: str) -> str:
     page_title = f"{stop.title} — {SITE_TITLE}"
-    return f"""{render_head(page_title, "../")}
+    return f"""{render_head(page_title, "../", version)}
 <body>
   <header class="topbar">
     <div class="topbar-inner">
@@ -857,6 +857,18 @@ def build() -> None:
     (DIST_DIR / ".nojekyll").write_text("", encoding="utf-8")
     (DIST_DIR / "CNAME").write_text(f"{CNAME_DOMAIN}\n", encoding="utf-8")
 
+    # Compute asset/content hash BEFORE rendering HTML so cache-busting query strings are consistent
+    hasher = hashlib.sha256()
+    hasher.update(STYLES_CSS.encode("utf-8"))
+    for icon_name in ("icon-180.png", "icon-192.png", "icon-512.png"):
+        hasher.update((DIST_DIR / icon_name).read_bytes())
+    for area in areas:
+        hasher.update(area.slug.encode("utf-8"))
+        for stop in area.stops:
+            hasher.update(stop.output_rel.encode("utf-8"))
+            hasher.update(stop.body_html.encode("utf-8"))
+    cache_version = hasher.hexdigest()[:10]
+
     manifest = {
         "name": f"Newport {SITE_TITLE}",
         "short_name": SITE_TITLE,
@@ -866,38 +878,31 @@ def build() -> None:
         "background_color": "#faf9f6",
         "theme_color": "#faf9f6",
         "icons": [
-            {"src": "./icon-192.png", "sizes": "192x192", "type": "image/png"},
-            {"src": "./icon-512.png", "sizes": "512x512", "type": "image/png"},
+            {"src": f"./icon-192.png?v={cache_version}", "sizes": "192x192", "type": "image/png"},
+            {"src": f"./icon-512.png?v={cache_version}", "sizes": "512x512", "type": "image/png"},
         ],
     }
     (DIST_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
     # Index & stop pages
-    (DIST_DIR / "index.html").write_text(render_index(areas), encoding="utf-8")
+    (DIST_DIR / "index.html").write_text(render_index(areas, cache_version), encoding="utf-8")
 
     precache_urls = [
         "./",
         "./index.html",
-        "./styles.css",
-        "./manifest.json",
-        "./icon-180.png",
-        "./icon-192.png",
-        "./icon-512.png",
+        f"./styles.css?v={cache_version}",
+        f"./manifest.json?v={cache_version}",
+        f"./icon-180.png?v={cache_version}",
+        f"./icon-192.png?v={cache_version}",
+        f"./icon-512.png?v={cache_version}",
     ]
 
     for area in areas:
         for stop in area.stops:
             out_path = DIST_DIR / stop.output_rel
             out_path.parent.mkdir(parents=True, exist_ok=True)
-            out_path.write_text(render_stop(stop), encoding="utf-8")
+            out_path.write_text(render_stop(stop, cache_version), encoding="utf-8")
             precache_urls.append(f"./{stop.output_rel}")
-
-    # Compute content hash for cache busting
-    hasher = hashlib.sha256()
-    for rel in sorted(p.relative_to(DIST_DIR).as_posix() for p in DIST_DIR.rglob("*") if p.is_file()):
-        hasher.update(rel.encode("utf-8"))
-        hasher.update((DIST_DIR / rel).read_bytes())
-    cache_version = hasher.hexdigest()[:10]
 
     sw_js = f"""const CACHE_NAME = 'history-stroll-{cache_version}';
 const PRECACHE_URLS = {json.dumps(precache_urls, indent=2)};
@@ -927,8 +932,28 @@ self.addEventListener('fetch', (event) => {{
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Network-first for HTML pages so online updates show immediately; offline falls back to cache
+  if (event.request.mode === 'navigate' || url.pathname.endsWith('.html')) {{
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {{
+          if (response && response.status === 200) {{
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }}
+          return response;
+        }})
+        .catch(() =>
+          caches.match(event.request, {{ ignoreSearch: true }})
+            .then((cached) => cached || caches.match('./index.html'))
+        )
+    );
+    return;
+  }}
+
+  // Cache-first for versioned static assets (styles, icons, manifest)
   event.respondWith(
-    caches.match(event.request, {{ ignoreSearch: true }}).then((cached) => {{
+    caches.match(event.request).then((cached) => {{
       if (cached) return cached;
       return fetch(event.request)
         .then((response) => {{
@@ -938,11 +963,7 @@ self.addEventListener('fetch', (event) => {{
           }}
           return response;
         }})
-        .catch(() => {{
-          if (event.request.mode === 'navigate') {{
-            return caches.match('./index.html');
-          }}
-        }});
+        .catch(() => caches.match(event.request, {{ ignoreSearch: true }}));
     }})
   );
 }});
