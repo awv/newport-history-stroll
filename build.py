@@ -491,59 +491,54 @@ a {
 }
 
 .site-header {
-  padding-top: calc(12px + env(safe-area-inset-top, 0px));
-  padding-bottom: 16px;
-  margin-bottom: 20px;
+  padding-top: calc(18px + env(safe-area-inset-top, 0px));
+  padding-bottom: 18px;
+  margin-bottom: 22px;
   border-bottom: 1px solid var(--border);
+  position: relative;
+}
+
+.site-header::after {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 3px;
+  background: var(--accent);
+  border-radius: 2px;
+  margin-top: 12px;
+}
+
+.site-eyebrow {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
 .site-header h1 {
-  margin: 0 0 2px;
-  font-size: 26px;
-  line-height: 1.2;
+  margin: 0;
+  font-family: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.12;
   letter-spacing: -0.02em;
   color: var(--text);
 }
 
-.site-subtitle {
-  margin: 0;
-  font-size: 14px;
-  color: var(--muted);
-}
-
-.offline-status {
-  margin-top: 10px;
-  display: inline-flex;
+.site-header-row {
+  display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--muted);
+  gap: 12px;
 }
 
-.offline-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #c5bfb3;
+.site-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
   flex-shrink: 0;
-}
-
-.offline-status.is-ready .offline-dot {
-  background: #2f7d4d;
-}
-
-.offline-status.is-error .offline-dot {
-  background: #a43434;
-}
-
-.offline-refresh {
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 2px 8px;
-  font-size: 12px;
-  color: var(--accent);
-  cursor: pointer;
+  display: block;
 }
 
 .area-section {
@@ -735,58 +730,10 @@ a {
 
 
 SW_REGISTER_JS = """(function () {
-  var statusEl = document.getElementById('offline-status');
-  var textEl = document.getElementById('offline-text');
-  var refreshBtn = document.getElementById('offline-refresh');
-
-  function setStatus(cls, text, showRefresh) {
-    if (!statusEl || !textEl) return;
-    statusEl.className = 'offline-status' + (cls ? ' ' + cls : '');
-    textEl.textContent = text;
-    if (refreshBtn) refreshBtn.hidden = !showRefresh;
-  }
-
-  if (!('serviceWorker' in navigator)) {
-    return;
-  }
-
+  if (!('serviceWorker' in navigator)) return;
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js').then(function (reg) {
-      if (reg.active && !reg.installing && !reg.waiting) {
-        setStatus('is-ready', 'Saved for offline use', false);
-      } else {
-        setStatus('', 'Saving for offline use…', false);
-      }
-
-      reg.addEventListener('updatefound', function () {
-        var nw = reg.installing;
-        if (!nw) return;
-        nw.addEventListener('statechange', function () {
-          if (nw.state === 'installed') {
-            if (navigator.serviceWorker.controller) {
-              setStatus('is-ready', 'Update ready', true);
-            } else {
-              setStatus('is-ready', 'Saved for offline use', false);
-            }
-          }
-        });
-      });
-
-      navigator.serviceWorker.ready.then(function () {
-        if (!reg.waiting) {
-          setStatus('is-ready', 'Saved for offline use', false);
-        }
-      });
-    }).catch(function () {
-      setStatus('is-error', 'Offline caching unavailable', false);
-    });
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
   });
-
-  if (refreshBtn) {
-    refreshBtn.addEventListener('click', function () {
-      window.location.reload();
-    });
-  }
 })();
 """
 
@@ -841,12 +788,12 @@ def render_index(areas: List[Area]) -> str:
 <body>
   <main class="container">
     <header class="site-header">
-      <h1>{html.escape(SITE_TITLE)}</h1>
-      <p class="site-subtitle">{html.escape(SITE_SUBTITLE)}</p>
-      <div id="offline-status" class="offline-status" aria-live="polite">
-        <span class="offline-dot" aria-hidden="true"></span>
-        <span id="offline-text">Checking offline cache…</span>
-        <button id="offline-refresh" class="offline-refresh" type="button" hidden>Reload</button>
+      <div class="site-header-row">
+        <img class="site-mark" src="./icon-180.png" alt="" width="42" height="42">
+        <div>
+          <p class="site-eyebrow">{html.escape(SITE_SUBTITLE)}</p>
+          <h1>{html.escape(SITE_TITLE)}</h1>
+        </div>
       </div>
     </header>
     {content}
