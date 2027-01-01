@@ -1,5 +1,23 @@
 # Stowgate Toll & the Borough Boundary
 
+## Key Facts
+
+### Toll Gate
+
+- The tollgate appears to have originally been near Tivoli House (it’s on a 1794 map) where the boundary between town and St Woolos was.
+- Had moved to the entrance of York Place
+- In 1793 the toll gate was bringing in more money than the bridge toll gate (£290 vs £124)
+- Tollgates abolished in Monmouthshire in 1889.
+- A travelling bagpipe player and his son stopped at the tollgate in 1851 and whilst the owner was distracted, a pair of scissors were stolen from a windowsill.
+
+### Stow Gate Villa
+
+- The house was located next to the toll gate and is still there today.
+- Was once owned by a Mr Huzzey who was Justice of the Peace
+- The Bull Inn would have been across the road.
+
+## Full Text
+
 As you walk past St Woolos Church toward the site of the old Bull Inn and Workhouse, you are crossing what was for more than a century the **western threshold of Newport**—where the turnpike tollgate met the shifting edge of the town.
 
 ### **Newport’s Busiest Gateway**
