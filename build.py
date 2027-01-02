@@ -1313,7 +1313,7 @@ def render_high_street_page(version: str) -> str:
           <h1>High Street Address Lookup</h1>
         </div>
       </div>
-      <p class="hs-sub">Search any street number, shop, pub, trade, or year (1744–2026).</p>
+      <p class="hs-sub">Search any street number, shop, pub, trade, or year (1744–2027).</p>
     </header>
 
     <div id="list-view">
@@ -1587,7 +1587,7 @@ def render_qr_page(version: str, qr_svg: str) -> str:
         </div>
       </div>
       <h1>High Street Lookup</h1>
-      <p class="qr-lead">Scan with your phone camera to explore any High Street address from 1744 to 2026.</p>
+      <p class="qr-lead">Scan with your phone camera to explore any High Street address from 1744 to 2027.</p>
       <div class="qr-box" role="img" aria-label="QR code linking to stroll.newportcornucopia.co.uk/high-street/">
         {qr_svg}
       </div>
