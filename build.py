@@ -1058,8 +1058,8 @@ a {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 24px 18px 36px;
+  justify-content: flex-start;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 18px 36px;
 }
 
 .qr-card {
