@@ -17,6 +17,7 @@ from typing import List, Tuple
 ROOT = Path(__file__).resolve().parent
 AREAS_DIR = ROOT / "areas"
 ASSETS_DIR = ROOT / "assets"
+DATA_DIR = ROOT / "data"
 DIST_DIR = ROOT / "dist"
 SITE_TITLE = "History Stroll"
 SITE_SUBTITLE = "Newport Cornucopia"
@@ -726,6 +727,467 @@ a {
   font-size: 12px;
   color: var(--muted);
 }
+
+/* High Street Address Lookup */
+.hs-header {
+  padding-top: calc(16px + env(safe-area-inset-top, 0px));
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.hs-header::after {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 3px;
+  background: var(--accent);
+  border-radius: 2px;
+  margin-top: 12px;
+}
+
+.hs-header h1 {
+  margin: 0;
+  font-family: Baskerville, "Times New Roman", serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text);
+}
+
+.hs-sub {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.hs-controls {
+  position: sticky;
+  top: 0;
+  z-index: 9;
+  background: rgba(250, 249, 246, 0.96);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 10px 0 12px;
+  margin: 0 -2px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.hs-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.hs-search {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: inherit;
+  font-size: 16px;
+  padding: 11px 40px 11px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.hs-search:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(107, 44, 44, 0.12);
+}
+
+.hs-clear {
+  position: absolute;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-tint);
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hs-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.hs-pills {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.hs-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.hs-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+.hs-count {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hs-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.hs-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.hs-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 14px;
+  background: none;
+  border: 0;
+  text-align: left;
+  font-family: inherit;
+  color: var(--text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: rgba(107, 44, 44, 0.08);
+}
+
+.hs-item:active {
+  background: var(--surface-tint);
+}
+
+.hs-item-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.hs-item-top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hs-addr {
+  font-family: Baskerville, "Times New Roman", serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.hs-side {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface-tint);
+  color: var(--accent);
+}
+
+.hs-latest {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hs-years {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hs-detail-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.hs-back-btn {
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.hs-sort-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.hs-detail-head {
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.hs-detail-head h2 {
+  margin: 4px 0 4px;
+  font-family: Baskerville, "Times New Roman", serif;
+  font-size: 28px;
+  line-height: 1.15;
+  color: var(--text);
+}
+
+.hs-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 18px;
+  border-left: 2px solid var(--border);
+}
+
+.hs-span {
+  position: relative;
+  padding: 0 0 18px 16px;
+}
+
+.hs-span::before {
+  content: "";
+  position: absolute;
+  left: -24px;
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--accent);
+}
+
+.hs-span.is-current::before {
+  background: var(--accent);
+}
+
+.hs-span-years {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.hs-span-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 2px;
+}
+
+.hs-span-extra {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.hs-span-trade {
+  display: inline-block;
+  margin-top: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface-tint);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+.hs-match {
+  background: #f3df9b;
+  color: #1c1b18;
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+.hs-empty {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+}
+
+/* QR Code Share / Poster Page */
+.qr-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 18px 36px;
+}
+
+.qr-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  padding: 28px 24px 24px;
+  text-align: center;
+  box-shadow: 0 8px 28px rgba(28, 27, 24, 0.08);
+}
+
+.qr-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.qr-brand img {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+
+.qr-brand-text {
+  text-align: left;
+  line-height: 1.2;
+}
+
+.qr-brand-top {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.qr-brand-sub {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.qr-card h1 {
+  margin: 0 0 8px;
+  font-family: Baskerville, "Times New Roman", serif;
+  font-size: 28px;
+  line-height: 1.15;
+  color: var(--text);
+}
+
+.qr-lead {
+  margin: 0 0 20px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.qr-box {
+  width: 100%;
+  max-width: 280px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto 18px;
+  padding: 10px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.qr-box svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.qr-url {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--accent);
+  word-break: break-all;
+}
+
+.qr-actions {
+  margin-top: 18px;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.qr-btn {
+  display: inline-block;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid var(--accent);
+}
+
+.qr-btn-primary {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.qr-btn-secondary {
+  background: var(--surface);
+  color: var(--accent);
+}
+
+@media print {
+  @page { size: A4 portrait; margin: 14mm; }
+  html, body { background: #faf9f6 !important; }
+  .qr-page { min-height: auto; padding: 0; }
+  .qr-card {
+    max-width: 100%;
+    box-shadow: none;
+    padding: 36px 28px 32px;
+    border-width: 3px;
+  }
+  .qr-box { max-width: 380px; }
+  .qr-actions { display: none !important; }
+}
 """
 
 
@@ -838,6 +1300,316 @@ def render_stop(stop: Stop, version: str) -> str:
 """
 
 
+def render_high_street_page(version: str) -> str:
+    page_title = "High Street Address Lookup — Newport History Stroll"
+    return f"""{render_head(page_title, "../", version)}
+<body>
+  <main class="container">
+    <header class="hs-header">
+      <div class="site-header-row">
+        <img class="site-mark" src="../icon-180.png?v={version}" alt="" width="42" height="42">
+        <div>
+          <p class="site-eyebrow">{html.escape(SITE_SUBTITLE)} · {html.escape(SITE_TITLE)}</p>
+          <h1>High Street Address Lookup</h1>
+        </div>
+      </div>
+      <p class="hs-sub">Search any street number, shop, pub, trade, or year (1744–2026).</p>
+    </header>
+
+    <div id="list-view">
+      <div class="hs-controls">
+        <div class="hs-search-wrap">
+          <input id="hs-search" class="hs-search" type="search" inputmode="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="e.g. 33, Heathcock, draper, 1882…">
+          <button id="hs-clear" class="hs-clear" type="button" aria-label="Clear search" hidden>×</button>
+        </div>
+        <div class="hs-filter-row">
+          <div class="hs-pills" role="group" aria-label="Side of street">
+            <button type="button" class="hs-pill active" data-side="All">All</button>
+            <button type="button" class="hs-pill" data-side="East">East</button>
+            <button type="button" class="hs-pill" data-side="West">West</button>
+          </div>
+          <span id="hs-count" class="hs-count">Loading…</span>
+        </div>
+      </div>
+      <ul id="hs-list" class="hs-list"></ul>
+      <div id="hs-empty" class="hs-empty" hidden>No matching High Street addresses found.</div>
+    </div>
+
+    <div id="detail-view" hidden>
+      <div class="hs-detail-bar">
+        <button id="hs-back" class="hs-back-btn" type="button">← All addresses</button>
+        <button id="hs-sort" class="hs-sort-btn" type="button">Newest first</button>
+      </div>
+      <div id="hs-detail-head" class="hs-detail-head"></div>
+      <ol id="hs-timeline" class="hs-timeline"></ol>
+    </div>
+  </main>
+  <script>
+  (function () {{
+    var DATA_URL = '../data/high-street.json?v={version}';
+    var plots = [];
+    var activeSide = 'All';
+    var newestFirst = true;
+    var currentPlot = null;
+
+    var searchEl = document.getElementById('hs-search');
+    var clearEl = document.getElementById('hs-clear');
+    var countEl = document.getElementById('hs-count');
+    var listEl = document.getElementById('hs-list');
+    var emptyEl = document.getElementById('hs-empty');
+    var listView = document.getElementById('list-view');
+    var detailView = document.getElementById('detail-view');
+    var detailHead = document.getElementById('hs-detail-head');
+    var timelineEl = document.getElementById('hs-timeline');
+    var backBtn = document.getElementById('hs-back');
+    var sortBtn = document.getElementById('hs-sort');
+
+    function esc(str) {{
+      return String(str).replace(/[&<>"']/g, function (c) {{
+        return {{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c];
+      }});
+    }}
+
+    function highlight(text, query) {{
+      var safe = esc(text);
+      if (!query || /^\\d+[a-z]?$/i.test(query)) return safe;
+      var q = query.replace(/[.*+?^${{}}()|[\\]\\\\]/g, '\\\\$&');
+      try {{
+        return safe.replace(new RegExp('(' + q + ')', 'ig'), '<mark class="hs-match">$1</mark>');
+      }} catch (e) {{
+        return safe;
+      }}
+    }}
+
+    function formatRange(y0, y1) {{
+      return y0 === y1 ? String(y0) : y0 + '–' + y1;
+    }}
+
+    function scorePlot(p, q) {{
+      if (!q) return 1;
+      var ql = q.toLowerCase();
+      var addrLower = p.a.toLowerCase();
+      var numMatch = q.match(/^(?:no\\.?\\s*)?(\\d+)([a-z]?)$/i);
+      if (numMatch) {{
+        var targetNum = parseInt(numMatch[1], 10);
+        var targetSub = (numMatch[2] || '').toLowerCase();
+        var pm = p.a.match(/^No\\.\\s*(\\d+)(?:(-\\d+)|([a-z]*))/i);
+        if (pm) {{
+          var pn = parseInt(pm[1], 10);
+          var psub = (pm[3] || '').toLowerCase();
+          if (pn === targetNum && psub === targetSub) return 100;
+          if (pn === targetNum) return 80;
+          if (String(pn).indexOf(String(targetNum)) === 0) return 40;
+        }}
+        if (targetNum >= 1700 && targetNum <= 2100) {{
+          var inYear = p.p.some(function (sp) {{ return targetNum >= sp[0] && targetNum <= sp[1]; }});
+          if (inYear) return 20;
+        }}
+        return 0;
+      }}
+
+      if (addrLower === ql) return 100;
+      if (addrLower.indexOf(ql) !== -1) return 85;
+      if (p.l.toLowerCase().indexOf(ql) !== -1) return 70;
+      for (var i = 0; i < p.p.length; i++) {{
+        var sp = p.p[i];
+        if (
+          sp[2].toLowerCase().indexOf(ql) !== -1 ||
+          sp[3].toLowerCase().indexOf(ql) !== -1 ||
+          sp[4].toLowerCase().indexOf(ql) !== -1 ||
+          sp[5].toLowerCase().indexOf(ql) !== -1
+        ) {{
+          return 50;
+        }}
+      }}
+      return 0;
+    }}
+
+    function renderList() {{
+      var q = searchEl.value.trim();
+      clearEl.hidden = !q;
+
+      var matched = [];
+      for (var i = 0; i < plots.length; i++) {{
+        var p = plots[i];
+        if (activeSide !== 'All' && p.s !== activeSide) continue;
+        var sc = scorePlot(p, q);
+        if (sc > 0) matched.push({{ p: p, sc: sc, idx: i }});
+      }}
+
+      if (q) {{
+        matched.sort(function (a, b) {{
+          return b.sc - a.sc || a.idx - b.idx;
+        }});
+      }}
+
+      countEl.textContent = matched.length + (matched.length === 1 ? ' address' : ' addresses');
+      if (!matched.length) {{
+        listEl.innerHTML = '';
+        emptyEl.hidden = false;
+        return;
+      }}
+      emptyEl.hidden = true;
+
+      var html = '';
+      for (var j = 0; j < matched.length; j++) {{
+        var p = matched[j].p;
+        var snippet = p.l;
+        var snippetNote = '';
+        if (q && !/^(?:no\\.?\\s*)?\\d+[a-z]?$/i.test(q)) {{
+          var ql = q.toLowerCase();
+          for (var k = p.p.length - 1; k >= 0; k--) {{
+            var sp = p.p[k];
+            if (
+              sp[2].toLowerCase().indexOf(ql) !== -1 ||
+              sp[3].toLowerCase().indexOf(ql) !== -1 ||
+              sp[4].toLowerCase().indexOf(ql) !== -1 ||
+              sp[5].toLowerCase().indexOf(ql) !== -1
+            ) {{
+              snippet = sp[2];
+              snippetNote = ' (' + formatRange(sp[0], sp[1]) + ')';
+              break;
+            }}
+          }}
+        }}
+        html += '<li><button type="button" class="hs-item" data-idx="' + matched[j].idx + '">'
+          + '<div class="hs-item-main">'
+          + '<div class="hs-item-top"><span class="hs-addr">' + esc(p.a) + '</span>'
+          + '<span class="hs-side">' + esc(p.s) + '</span></div>'
+          + '<div class="hs-latest">' + highlight(snippet, q) + esc(snippetNote) + '</div>'
+          + '<div class="hs-years">Records: ' + formatRange(p.y0, p.y1) + '</div>'
+          + '</div>'
+          + '<span class="stop-chevron" aria-hidden="true">›</span>'
+          + '</button></li>';
+      }}
+      listEl.innerHTML = html;
+    }}
+
+    function renderDetail(plot) {{
+      currentPlot = plot;
+      var q = searchEl.value.trim();
+      detailHead.innerHTML = '<span class="hs-side">' + esc(plot.s) + ' Side</span>'
+        + '<h2>' + esc(plot.a) + '</h2>'
+        + '<div class="hs-years">Recorded ' + formatRange(plot.y0, plot.y1) + ' · ' + plot.p.length + (plot.p.length === 1 ? ' entry' : ' entries') + '</div>';
+
+      var spans = plot.p.slice();
+      if (newestFirst) spans.reverse();
+      sortBtn.textContent = newestFirst ? 'Newest first' : 'Oldest first';
+
+      var html = '';
+      for (var i = 0; i < spans.length; i++) {{
+        var sp = spans[i];
+        var isCurrent = sp[1] === plot.y1 && plot.y1 >= 2025;
+        html += '<li class="hs-span' + (isCurrent ? ' is-current' : '') + '">'
+          + '<div class="hs-span-years">' + formatRange(sp[0], sp[1]) + '</div>'
+          + '<div class="hs-span-name">' + highlight(sp[2], q) + '</div>'
+          + (sp[3] ? '<div class="hs-span-extra">' + highlight(sp[3], q) + '</div>' : '')
+          + (sp[4] ? '<span class="hs-span-trade">' + highlight(sp[4], q) + '</span>' : '')
+          + '</li>';
+      }}
+      timelineEl.innerHTML = html;
+
+      listView.hidden = true;
+      detailView.hidden = false;
+      window.scrollTo(0, 0);
+    }}
+
+    listEl.addEventListener('click', function (e) {{
+      var btn = e.target.closest('.hs-item');
+      if (!btn) return;
+      var idx = parseInt(btn.getAttribute('data-idx'), 10);
+      if (!isNaN(idx) && plots[idx]) {{
+        renderDetail(plots[idx]);
+      }}
+    }});
+
+    backBtn.addEventListener('click', function () {{
+      detailView.hidden = true;
+      listView.hidden = false;
+      currentPlot = null;
+    }});
+
+    sortBtn.addEventListener('click', function () {{
+      newestFirst = !newestFirst;
+      if (currentPlot) renderDetail(currentPlot);
+    }});
+
+    searchEl.addEventListener('input', renderList);
+    clearEl.addEventListener('click', function () {{
+      searchEl.value = '';
+      renderList();
+      searchEl.focus();
+    }});
+
+    document.querySelectorAll('.hs-pill').forEach(function (pill) {{
+      pill.addEventListener('click', function () {{
+        activeSide = pill.getAttribute('data-side');
+        document.querySelectorAll('.hs-pill').forEach(function (b) {{
+          b.classList.toggle('active', b === pill);
+        }});
+        renderList();
+      }});
+    }});
+
+    fetch(DATA_URL)
+      .then(function (r) {{ return r.json(); }})
+      .then(function (data) {{
+        plots = data;
+        renderList();
+      }})
+      .catch(function () {{
+        countEl.textContent = 'Unable to load data';
+      }});
+
+    if ('serviceWorker' in navigator) {{
+      window.addEventListener('load', function () {{
+        navigator.serviceWorker.register('../sw.js').catch(function () {{}});
+      }});
+    }}
+  }})();
+  </script>
+</body>
+</html>
+"""
+
+
+def render_qr_page(version: str, qr_svg: str) -> str:
+    page_title = "Scan for High Street Lookup — Newport History Stroll"
+    return f"""{render_head(page_title, "../", version)}
+<body>
+  <main class="qr-page">
+    <div class="qr-card">
+      <div class="qr-brand">
+        <img src="../icon-180.png?v={version}" alt="" width="36" height="36">
+        <div class="qr-brand-text">
+          <div class="qr-brand-top">{html.escape(SITE_SUBTITLE)}</div>
+          <div class="qr-brand-sub">{html.escape(SITE_TITLE)}</div>
+        </div>
+      </div>
+      <h1>High Street Lookup</h1>
+      <p class="qr-lead">Scan with your phone camera to explore any High Street address from 1744 to 2026.</p>
+      <div class="qr-box" role="img" aria-label="QR code linking to stroll.newportcornucopia.co.uk/high-street/">
+        {qr_svg}
+      </div>
+      <p class="qr-url">stroll.newportcornucopia.co.uk/high-street</p>
+      <div class="qr-actions">
+        <a class="qr-btn qr-btn-primary" href="../high-street/">Open lookup page</a>
+        <button class="qr-btn qr-btn-secondary" type="button" onclick="window.print()">Print A4 poster</button>
+      </div>
+    </div>
+  </main>
+  <script>
+    if ('serviceWorker' in navigator) {{
+      window.addEventListener('load', function () {{
+        navigator.serviceWorker.register('../sw.js').catch(function () {{}});
+      }});
+    }}
+  </script>
+</body>
+</html>
+"""
+
+
 def build() -> None:
     if DIST_DIR.exists():
         shutil.rmtree(DIST_DIR)
@@ -857,11 +1629,23 @@ def build() -> None:
     (DIST_DIR / ".nojekyll").write_text("", encoding="utf-8")
     (DIST_DIR / "CNAME").write_text(f"{CNAME_DOMAIN}\n", encoding="utf-8")
 
+    # Copy optional High Street dataset & QR SVG
+    hs_json_src = DATA_DIR / "high_street.json"
+    qr_svg_src = ASSETS_DIR / "high-street-qr.svg"
+    has_hs = hs_json_src.exists()
+    qr_svg = qr_svg_src.read_text(encoding="utf-8") if qr_svg_src.exists() else ""
+    if qr_svg.startswith("<?xml"):
+        qr_svg = qr_svg[qr_svg.find("<svg"):]
+
     # Compute asset/content hash BEFORE rendering HTML so cache-busting query strings are consistent
     hasher = hashlib.sha256()
     hasher.update(STYLES_CSS.encode("utf-8"))
     for icon_name in ("icon-180.png", "icon-192.png", "icon-512.png"):
         hasher.update((DIST_DIR / icon_name).read_bytes())
+    if has_hs:
+        hasher.update(hs_json_src.read_bytes())
+    if qr_svg:
+        hasher.update(qr_svg.encode("utf-8"))
     for area in areas:
         hasher.update(area.slug.encode("utf-8"))
         for stop in area.stops:
@@ -896,6 +1680,23 @@ def build() -> None:
         f"./icon-192.png?v={cache_version}",
         f"./icon-512.png?v={cache_version}",
     ]
+
+    if has_hs:
+        (DIST_DIR / "data").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(hs_json_src, DIST_DIR / "data" / "high-street.json")
+        (DIST_DIR / "high-street").mkdir(parents=True, exist_ok=True)
+        (DIST_DIR / "high-street" / "index.html").write_text(
+            render_high_street_page(cache_version), encoding="utf-8"
+        )
+        precache_urls.append("./high-street/index.html")
+        precache_urls.append(f"./data/high-street.json?v={cache_version}")
+
+    if qr_svg:
+        (DIST_DIR / "qr").mkdir(parents=True, exist_ok=True)
+        (DIST_DIR / "qr" / "index.html").write_text(
+            render_qr_page(cache_version, qr_svg), encoding="utf-8"
+        )
+        precache_urls.append("./qr/index.html")
 
     for area in areas:
         for stop in area.stops:
